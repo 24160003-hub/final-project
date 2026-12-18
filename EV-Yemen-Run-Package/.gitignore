@@ -1,0 +1,25 @@
+# Local credentials and generated runtime state
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/storage/logs/*
+backend/storage/framework/cache/**
+backend/storage/framework/sessions/**
+backend/storage/framework/views/**
+backend/bootstrap/cache/*.php
+
+# Reinstallable dependencies and build output
+backend/vendor/
+backend/node_modules/
+backend/public/storage/
+UI/.dart_tool/
+UI/build/
+UI/android/.gradle/
+UI/.idea/
+UI/.flutter-plugins
+UI/.flutter-plugins-dependencies
+
+# Editor/OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

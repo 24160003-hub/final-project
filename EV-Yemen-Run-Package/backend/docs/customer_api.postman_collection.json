@@ -1,0 +1,96 @@
+{
+  "info": {
+    "_postman_id": "d85b9d26-81c4-48a5-a820-6be6aef6f404",
+    "name": "EV Yemen - Customer API v1",
+    "description": "Customer API collection grouped by delivery phase. Register or login first; the collection test script stores the returned bearer token automatically. See customer_api.md for schema limits and field details.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8021", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "manufacturer_id", "value": "1", "type": "string" },
+    { "key": "model_id", "value": "1", "type": "string" },
+    { "key": "car_id", "value": "1", "type": "string" },
+    { "key": "dealer_id", "value": "1", "type": "string" },
+    { "key": "station_id", "value": "1", "type": "string" },
+    { "key": "facility_id", "value": "1", "type": "string" },
+    { "key": "provider_id", "value": "1", "type": "string" },
+    { "key": "favorite_id", "value": "1", "type": "string" },
+    { "key": "rating_id", "value": "1", "type": "string" },
+    { "key": "room_id", "value": "1", "type": "string" },
+    { "key": "notification_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 - Authentication and profile",
+      "item": [
+        { "name": "Register customer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Smoke Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"770000099\",\n  \"password\": \"Smoke@2026!\",\n  \"password_confirmation\": \"Smoke@2026!\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/register" } }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer registered', function () { pm.response.to.have.status(201); });", "const body = pm.response.json();", "if (body.data && body.data.token) pm.collectionVariables.set('token', body.data.token);"] } }] },
+        { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"customer@example.test\",\n  \"password\": \"Smoke@2026!\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/login" } }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer logged in', function () { pm.response.to.have.status(200); });", "const body = pm.response.json();", "if (body.data && body.data.token) pm.collectionVariables.set('token', body.data.token);"] } }] },
+        { "name": "Get my profile", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/me" } } },
+        { "name": "Update my profile", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Customer Name\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"770000099\",\n  \"current_location\": \"15.3694, 44.1910\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/me" } } },
+        { "name": "Change password", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"current_password\": \"Smoke@2026!\",\n  \"password\": \"NewSmoke@2026!\",\n  \"password_confirmation\": \"NewSmoke@2026!\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/me/password" } } },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/logout" } } }
+      ]
+    },
+    {
+      "name": "02 - Cars and vehicles",
+      "item": [
+        { "name": "List manufacturers", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/manufacturers" } } },
+        { "name": "List car models", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/models?manufacturer_id={{manufacturer_id}}" } } },
+        { "name": "List my registered cars", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/my-cars" } } },
+        { "name": "Register a car model", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"model_id\": {{model_id}}\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/my-cars" } } },
+        { "name": "Remove a registered car model", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/customer/v1/my-cars/{{model_id}}" } } },
+        { "name": "Browse available cars", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/cars?q=&manufacturer_id={{manufacturer_id}}&sort=newest&per_page=15" } } },
+        { "name": "Get car details", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/cars/{{car_id}}" } } },
+        { "name": "Browse showrooms", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/showrooms?q=&location=&per_page=15" } } }
+      ]
+    },
+    {
+      "name": "03 - Charging stations and recommendations",
+      "item": [
+        { "name": "Browse stations", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/stations?q=&city=صنعاء&charger_type=CCS&available=1&per_page=15" } } },
+        { "name": "Get station details", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/stations/{{station_id}}" } } },
+        { "name": "Recommend compatible stations", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/stations/recommendations?model_id={{model_id}}&latitude=15.3694&longitude=44.1910&limit=10" } } }
+      ]
+    },
+    {
+      "name": "04 - Service directory",
+      "item": [
+        { "name": "Browse facilities", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/facilities?q=&location=صنعاء&category=workshop&per_page=15" } } },
+        { "name": "Get facility details", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/facilities/{{facility_id}}" } } },
+        { "name": "Browse service providers", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/service-providers?q=&location=صنعاء&category=spare_parts&per_page=15" } } },
+        { "name": "Get service provider details", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/service-providers/{{provider_id}}" } } }
+      ]
+    },
+    {
+      "name": "05 - Favorites and ratings",
+      "item": [
+        { "name": "List favorites", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/favorites" } } },
+        { "name": "Add station to favorites", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"target_type\": \"station\",\n  \"target_id\": {{station_id}}\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/favorites" } } },
+        { "name": "Remove favorite", "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/customer/v1/favorites/{{favorite_id}}" } } },
+        { "name": "List my ratings or ratings for a target", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/ratings?target_type=station&target_id={{station_id}}&per_page=15" } } },
+        { "name": "Create or replace a rating", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"target_type\": \"station\",\n  \"target_id\": {{station_id}},\n  \"number_of_stars\": 5,\n  \"comment\": \"محطة مناسبة وخدمة جيدة.\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/ratings" } } },
+        { "name": "Update my rating", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"number_of_stars\": 4,\n  \"comment\": \"تجربتي جيدة بعد الزيارة.\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/ratings/{{rating_id}}" } } }
+      ]
+    },
+    {
+      "name": "06 - Chat and notifications",
+      "item": [
+        { "name": "List chat rooms", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/chat-rooms?q=&per_page=20" } } },
+        { "name": "Open or restore dealer chat", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"dealer_id\": {{dealer_id}},\n  \"first_message\": \"مرحباً، أود الاستفسار عن السيارة.\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/chat-rooms" } } },
+        { "name": "List messages in a room", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/chat-rooms/{{room_id}}/messages?page=1" } } },
+        { "name": "Send a chat message", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"content\": \"هل يمكن تزويدي بمزيد من التفاصيل؟\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/chat-rooms/{{room_id}}/messages" } } },
+        { "name": "List notifications", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/notifications?per_page=20" } } },
+        { "name": "Get unread notification count", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/customer/v1/notifications/unread-count" } } },
+        { "name": "Mark all notifications read", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/notifications/read-all" } } },
+        { "name": "Mark one notification read", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{base_url}}/api/customer/v1/notifications/{{notification_id}}/read" } } }
+      ]
+    }
+  ]
+}
